@@ -1,37 +1,53 @@
 import React from "react";
 
-const Todo = ({ text, todos, setTodos, todo, deadlineFormatted }) => {
-  const deleteHandler = () => {
-    setTodos(todos.filter((el) => el.id !== todo.id));
-  };
+import Icon from "./Icon";
+import { daysFromToday, formatDue } from "../utils/dates";
 
-  const completeHandler = () => {
-    setTodos(
-      todos.map((item) => {
-        if (item.id === todo.id) {
-          return {
-            ...item,
-            completed: !item.completed,
-          };
-        }
-        return item;
-      })
-    );
+const Todo = ({ todo, onToggle, onDelete }) => {
+  const checkboxId = `todo-check-${todo.id}`;
+  const isOverdue = !todo.completed && daysFromToday(todo.deadline) < 0;
+
+  const handleDelete = (e) => {
+    // The row is about to disappear: hand keyboard focus to a neighbour
+    // (or back to the task input) so it isn't dropped onto the page.
+    const row = e.currentTarget.closest("li");
+    const neighbour = row && (row.nextElementSibling || row.previousElementSibling);
+    const target = neighbour
+      ? neighbour.querySelector(".todo-check")
+      : document.getElementById("new-task");
+    if (target) target.focus();
+
+    onDelete(todo.id);
   };
 
   return (
-    <div className="todo">
-      <li className={`todo-item ${todo.completed ? "completed" : ""}`}>
-        {text}
-      </li>
-      <li className="todo-deadline">{deadlineFormatted}</li>
-      <button onClick={completeHandler} className="complete-btn">
-        <i className="fas fa-check"></i>
+    <li className={`todo${todo.completed ? " is-completed" : ""}`}>
+      <input
+        id={checkboxId}
+        className="todo-check"
+        type="checkbox"
+        checked={todo.completed}
+        onChange={() => onToggle(todo.id)}
+      />
+      <label htmlFor={checkboxId} className="todo-text">
+        {todo.text}
+      </label>
+
+      <span className={`todo-due${isOverdue ? " is-overdue" : ""}`}>
+        {isOverdue && <Icon name="alert" size={14} />}
+        {isOverdue && <span className="sr-only">Overdue, due </span>}
+        {formatDue(todo.deadline)}
+      </span>
+
+      <button
+        type="button"
+        className="icon-button todo-delete"
+        onClick={handleDelete}
+        aria-label={`Delete task: ${todo.text}`}
+      >
+        <Icon name="trash" size={18} />
       </button>
-      <button onClick={deleteHandler} className="trash-btn">
-        <i className="fas fa-trash"></i>
-      </button>
-    </div>
+    </li>
   );
 };
 

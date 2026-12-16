@@ -1,158 +1,463 @@
-* {
-  margin: 0;
+/* ---------- Layout ---------- */
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 64px 20px 128px;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.app-date {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.app-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.app-progress-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progress {
+  height: 4px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transform-origin: left center;
+  transition: transform 400ms var(--ease-out);
+}
+
+.app-header + .composer {
+  margin-top: 24px;
+}
+
+/* ---------- Composer (add task) ---------- */
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
   padding: 0;
-  box-sizing: border-box;
-}
-body {
-  background-image: linear-gradient(120deg, #1d1b1d 0%, #393946 100%);
-  color: white;
-  font-family: "Poppins", sans-serif;
-  min-height: 100vh;
-}
-header {
-  font-size: 2rem;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
 }
 
-header,
-form {
-  min-height: 20vh;
+.composer-input:focus-visible {
+  outline: none; /* the whole composer shows focus instead */
+}
+
+.composer-input::placeholder {
+  color: var(--text-subtle);
+  opacity: 1;
+}
+
+.composer-actions {
   display: flex;
-  justify-content: center;
   align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
-.todo-date {
-  padding: none;
-  border: none;
-  background: white;
+
+.date-pill {
+  position: relative;
+  display: inline-flex;
+  border-radius: var(--radius-full);
 }
-form input {
-  padding: 0.6rem;
-  font-size: 2rem;
-  border: none;
-  background: white;
+
+.date-pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: inherit;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
 }
-form button {
-  color: rgb(11, 212, 162);
+
+.date-pill:hover .date-pill-button {
+  background: var(--border);
+  color: var(--text);
+}
+
+/* The real date input sits invisibly on top of the pill. */
+.date-pill-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
   cursor: pointer;
-  background: none;
-  padding: 0.6rem;
-  font-size: 2rem;
-  border: none;
-  transition: all 0.3s ease;
-}
-form button:hover {
-  color: rgb(231, 16, 16);
-}
-.todo-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  transition: background-color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease, transform 100ms ease;
+}
+
+.add-button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.add-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.add-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- Filters ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Plain inline text, so the label and its smaller count share a baseline. */
+.chip {
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--chip-active-bg);
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+}
+
+.chip-count {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] .chip-count {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* ---------- Task list ---------- */
 .todo-list {
-  min-width: 30%;
+  padding: 0;
   list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
 .todo {
-  margin: 0.5rem;
-  background: white;
-  font-size: 1.5rem;
-  color: black;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  transition: all 1s ease;
-}
-.filter-todo {
-  padding: 1rem;
-}
-.todo li {
-  flex: 1;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  animation: todo-in var(--duration-base) var(--ease-out);
+  transition: background-color var(--duration-fast) ease;
 }
 
-.trash-btn,
-.complete-btn {
-  background: #5f0d02;
-  color: white;
-  border: none;
-  padding: 1rem;
-  cursor: pointer;
-  font-size: 1rem;
-}
-.trash-btn:hover {
-  background: #360802;
-}
-.complete-btn {
-  background: rgb(11, 212, 162);
-}
-.complete-btn:hover {
-  background: rgb(9, 139, 107);
-}
-.todo-item {
-  padding: 0rem 0.5rem;
-  width: 80%;
-}
-.todo-deadline {
-  padding: 0rem 0.5rem;
-  font-size: 1rem;
-  width: 20%;
-  text-align: right;
+.todo + .todo {
+  border-top: 1px solid var(--border);
 }
 
-.fa-trash,
-.fa-check {
-  pointer-events: none;
+.todo:hover {
+  background: var(--surface-hover);
 }
 
-.fall {
-  transform: translateY(10rem) rotateZ(20deg);
-  opacity: 0;
-}
-
-.completed {
-  text-decoration: line-through;
-  opacity: 0.5;
-}
-
-/*CUSTOM SELECTOR */
-select {
+.todo-check {
   -webkit-appearance: none;
-  -moz-appearance: none;
-  -ms-appearance: none;
   appearance: none;
-  outline: 0;
-  box-shadow: none;
-  border: 0 !important;
-  background-image: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--control-border);
+  border-radius: 50%;
+  background: transparent no-repeat center / 14px;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
 }
 
-/* Custom Select */
-.select {
-  margin: 1rem;
-  position: relative;
-  overflow: hidden;
+.todo-check:hover {
+  border-color: var(--primary);
 }
-select {
-  color: #5f0d02;
-  font-family: "Poppins", sans-serif;
+
+.todo-check:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-image: var(--check-icon);
+  animation: check-pop 220ms var(--ease-out);
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  width: 12rem;
-  font-size: 1rem;
+  transition: color var(--duration-fast) ease;
 }
-/* Arrow */
-.select::after {
-  content: "\25BC";
-  position: absolute;
-  top: 0;
+
+.is-completed .todo-text {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}
+
+.todo-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.todo-due.is-overdue {
+  color: var(--danger);
+}
+
+.is-completed .todo-due {
+  color: var(--text-subtle);
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-subtle);
+  transition: background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.todo-delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 48px 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty-state-icon {
+  margin-bottom: 8px;
+  color: var(--primary);
+}
+
+.empty-state-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.empty-state-hint {
+  font-size: 14px;
+}
+
+/* ---------- Toast ---------- */
+.toast-region {
+  position: fixed;
   right: 0;
-  padding: 1rem;
-  background: #5f0d02;
-  cursor: pointer;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 24px;
   pointer-events: none;
-  transition: all 0.3s ease;
 }
-/* Transition */
-.select:hover::after {
-  background: #3a0801;
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-md);
+  background: var(--toast-bg);
+  color: var(--toast-text);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  pointer-events: auto;
+  animation: toast-in var(--duration-base) var(--ease-out);
+}
+
+.toast-action {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--toast-action);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.toast-action:hover {
+  background: var(--toast-action-hover);
+}
+
+.toast-action:focus-visible {
+  outline-color: var(--toast-action);
+}
+
+/* ---------- Motion ---------- */
+@keyframes todo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 479px) {
+  .app {
+    padding: 32px 16px 112px;
+  }
+
+  .app-title {
+    font-size: 28px;
+  }
+
+  .composer {
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+
+  .composer-input {
+    flex-basis: 100%;
+    padding: 0 8px;
+  }
+
+  .composer-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .todo {
+    gap: 10px;
+    padding-left: 12px;
+  }
 }
