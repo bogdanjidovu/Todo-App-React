@@ -1,97 +1,92 @@
-import React from "react";
-import { useState } from "react";
+import React, { useRef, useState } from "react";
 
-import dayjs, { Dayjs } from "dayjs";
-import TextField from "@mui/material/TextField";
-import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import Icon from "./Icon";
+import { formatDue, todayKey } from "../utils/dates";
 
-const Form = ({
-  inputText,
-  setInputText,
-  todos,
-  setTodos,
-  setStatus,
-  date,
-  setDate,
-  time,
-  setTime,
-  dateFormatted,
-  setDateFormatted,
-}) => {
-  const inputTextHandler = (e) => {
-    setInputText(e.target.value);
-  };
-
-  const handleDateChange = (newDate) => {
-    setDate(newDate);
-    setDateFormatted(newDate.format("DD MMM"));
-
-    if (dayjs().isBefore(newDate, "day")) {
-      setTime(1);
-    } else if (dayjs().isAfter(newDate, "day")) {
-      setTime(-1);
+// Opens the browser's native date picker (Chrome, Edge, Firefox, Safari 16+).
+// If that isn't possible, focus the input so it can still be edited directly.
+const openPicker = (input) => {
+  if (!input) return;
+  if (typeof input.showPicker === "function") {
+    try {
+      input.showPicker();
+      return;
+    } catch (error) {
+      // Some contexts (e.g. cross-origin iframes) refuse; fall back to focus.
     }
-  };
+  }
+  input.focus();
+};
 
-  const submitTodoHandler = async (e) => {
+const Form = ({ onAdd }) => {
+  const [text, setText] = useState("");
+  const [date, setDate] = useState(todayKey);
+  const inputRef = useRef(null);
+  const dateInputRef = useRef(null);
+
+  const trimmed = text.trim();
+  const dueLabel = formatDue(date);
+
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (!trimmed) return;
 
-    if (inputText !== "") {
-      await setTodos([
-        ...todos,
-        {
-          text: inputText,
-          completed: false,
-          id: Math.random() * 1000,
-          deadline: date,
-          time: time,
-          deadlineFormatted: dateFormatted,
-        },
-      ]);
-
-      setDateFormatted(dayjs().format("DD MMM"));
-      setDate(dayjs());
-      setTime(0);
-      setInputText("");
-    }
-  };
-
-  const statusHandler = (e) => {
-    setStatus(e.target.value);
+    onAdd(trimmed, date);
+    setText("");
+    setDate(todayKey());
+    inputRef.current.focus();
   };
 
   return (
-    <form>
+    <form className="composer" onSubmit={handleSubmit}>
+      <label htmlFor="new-task" className="sr-only">
+        New task
+      </label>
       <input
-        value={inputText}
-        onChange={inputTextHandler}
+        id="new-task"
+        ref={inputRef}
+        className="composer-input"
         type="text"
-        className="todo-input"
-        placeholder="add a task"
+        placeholder="Add a task…"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        autoComplete="off"
+        maxLength={200}
       />
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DesktopDatePicker
-          className="todo-date"
-          inputFormat="MM/DD/YYYY"
-          value={date}
-          onChange={handleDateChange}
-          renderInput={(params) => <TextField {...params} />}
-        />
-      </LocalizationProvider>
-      <button onClick={submitTodoHandler} className="todo-button" type="submit">
-        <i className="fas fa-plus-square"></i>
-      </button>
-      <div className="select">
-        <select onChange={statusHandler} name="todos" className="filter-todo">
-          <option value="all">All</option>
-          <option value="today">Today</option>
-          <option value="uncompleted">Uncompleted</option>
-          <option value="completed">Completed</option>
-          <option value="earlier">Earlier</option>
-          <option value="later">Later</option>
-        </select>
+
+      <div className="composer-actions">
+        {/* Keyboard users get one button stop; mouse and touch land on the
+            invisible native date input layered on top of it. */}
+        <div className="date-pill">
+          <button
+            type="button"
+            className="date-pill-button"
+            onClick={() => openPicker(dateInputRef.current)}
+            aria-label={`Due date: ${dueLabel}`}
+          >
+            <Icon name="calendar" size={16} />
+            {dueLabel}
+          </button>
+          <input
+            ref={dateInputRef}
+            className="date-pill-input"
+            type="date"
+            tabIndex={-1}
+            value={date}
+            onChange={(e) => setDate(e.target.value || todayKey())}
+            onClick={(e) => openPicker(e.currentTarget)}
+            aria-label="Due date"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="add-button"
+          disabled={!trimmed}
+          aria-label="Add task"
+        >
+          <Icon name="plus" size={20} />
+        </button>
       </div>
     </form>
   );
